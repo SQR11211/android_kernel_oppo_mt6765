@@ -1366,6 +1366,60 @@ s32 cmdq_op_set_event(struct cmdqRecStruct *handle, enum cmdq_event event)
 		0, 0);
 }
 
+s32 cmdq_op_write_reg_ex(struct cmdqRecStruct *handle, u32 addr,
+	CMDQ_VARIABLE argument, u32 mask)
+{
+	return cmdq_op_write_reg(handle, addr, argument, mask);
+}
+
+s32 cmdq_op_acquire(struct cmdqRecStruct *handle, enum cmdq_event event)
+{
+	s32 arg_a = cmdq_get_event_op_id(event);
+
+	if (arg_a < 0 || !handle)
+		return -EINVAL;
+
+	/* WFE acquire: wait for 0 (bit 15=1, wait_val=0), update to 1 (bit 31=1, bit 16=1) */
+	return cmdq_append_command(handle, CMDQ_CODE_RAW,
+		(CMDQ_CODE_WFE << 24) | arg_a,
+		((1U << 31) | (1U << 16) | (1U << 15)), 0, 0);
+}
+
+s32 cmdq_op_write_from_reg(struct cmdqRecStruct *handle,
+	u32 write_reg, u32 from_reg)
+{
+	s32 status;
+
+	if (!handle)
+		return -EINVAL;
+
+	do {
+		status = cmdq_op_read_reg(handle, from_reg,
+			&handle->arg_value, ~0);
+		CMDQ_CHECK_AND_BREAK_STATUS(status);
+
+		status = cmdq_op_write_reg(handle, write_reg,
+			handle->arg_value, ~0);
+	} while (0);
+
+	return status;
+}
+
+s32 cmdq_alloc_write_addr(u32 count, dma_addr_t *paStart, u32 clt, void *fp)
+{
+	return cmdqCoreAllocWriteAddress(count, paStart);
+}
+
+s32 cmdq_free_write_addr(dma_addr_t paStart, u32 clt)
+{
+	return cmdqCoreFreeWriteAddress(paStart);
+}
+
+s32 cmdq_free_write_addr_by_node(u32 clt, void *fp)
+{
+	return 0;
+}
+
 s32 cmdq_op_replace_overwrite_cpr(struct cmdqRecStruct *handle, u32 index,
 	s32 new_arg_a, s32 new_arg_b, s32 new_arg_c)
 {

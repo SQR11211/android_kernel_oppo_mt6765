@@ -1,3 +1,4 @@
+export ODM_WT_EDIT := yes
 VERSION = 4
 PATCHLEVEL = 9
 SUBLEVEL = 77
@@ -405,10 +406,11 @@ KBUILD_CFLAGS_MODULE  := -DMODULE
 KBUILD_LDFLAGS_MODULE := -T $(srctree)/scripts/module-common.lds
 #ifdef  VENDOR_EDIT
 #LiPing-m@PSW.MM.Display.LCD.Machine, 2017/11/03, Add for VENDOR_EDIT macro in kernel
-KBUILD_CFLAGS +=   -DVENDOR_EDIT
-KBUILD_CPPFLAGS += -DVENDOR_EDIT
-CFLAGS_KERNEL +=   -DVENDOR_EDIT
-CFLAGS_MODULE +=   -DVENDOR_EDIT
+KBUILD_CFLAGS +=   -DVENDOR_EDIT -DODM_WT_EDIT
+KBUILD_CFLAGS += -Wno-error=maybe-uninitialized -Wno-error=missing-braces
+KBUILD_CPPFLAGS += -DVENDOR_EDIT -DODM_WT_EDIT
+CFLAGS_KERNEL +=   -DVENDOR_EDIT -DODM_WT_EDIT
+CFLAGS_MODULE +=   -DVENDOR_EDIT -DODM_WT_EDIT
 #endif /* VENDOR_EDIT */
 #ifdef VENDOR_EDIT
 #ye.zhang@Sensor.config,2016-09-09, add for CTSI support external storage or not

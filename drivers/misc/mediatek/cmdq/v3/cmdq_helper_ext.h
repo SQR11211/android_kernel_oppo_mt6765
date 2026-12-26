@@ -995,4 +995,12 @@ void cmdq_core_initialize(void);
 void cmdq_core_deinitialize(void);
 void cmdq_helper_ext_deinit(void);
 
+enum CMDQ_CLT_ENUM {
+	CMDQ_CLT_MDP = 0,
+	CMDQ_CLT_DISP,
+	CMDQ_CLT_MAX
+};
+
+void cmdqCoreReadWriteAddressBatch(u32 *addrs, u32 count, u32 *val_out);
+
 #endif
