@@ -898,6 +898,24 @@ static void glLoadNvram(OUT struct REG_INFO *prRegInfo)
 
 	ASSERT(prRegInfo);
 
+	if (!g_fgNvramAvailable) {
+		struct file *fp = NULL;
+		mm_segment_t old_fs = get_fs();
+		loff_t pos = 0;
+		ssize_t rlen = 0;
+		set_fs(KERNEL_DS);
+		fp = filp_open("/vendor/nvdata/APCFG/APRDEB/WIFI", O_RDONLY, 0);
+		if (!IS_ERR(fp)) {
+			kalMemSet(g_aucNvram, 0, sizeof(g_aucNvram));
+			rlen = vfs_read(fp, (char __user *)g_aucNvram, sizeof(g_aucNvram), &pos);
+			filp_close(fp, NULL);
+			if (rlen >= 16) {
+				g_fgNvramAvailable = TRUE;
+				DBGLOG(INIT, INFO, "Loaded WiFi NVRAM directly from /vendor/nvdata (%zd bytes)\n", rlen);
+			}
+		}
+		set_fs(old_fs);
+	}
 	DBGLOG(INIT, INFO, "g_fgNvramAvailable = %u\n", g_fgNvramAvailable);
 	if (!g_fgNvramAvailable) {
 		DBGLOG(INIT, WARN, "Nvram not available\n");
@@ -3466,9 +3484,9 @@ void wlanOnPreAdapterStart(struct GLUE_INFO *prGlueInfo,
 #endif
 		/* 4 <5> Start Device */
 		*pprRegInfo = prGlueInfo->prRegInfo = &grRegInfo;
-		prGlueInfo->fgNvramAvailable = g_fgNvramAvailable;
 		kalMemSet(*pprRegInfo, 0, sizeof(grRegInfo));
 		glLoadNvram(*pprRegInfo);
+		prGlueInfo->fgNvramAvailable = g_fgNvramAvailable;
 
 		/* Trigger the action of switching Pwr state to drv_own */
 		prAdapter->fgIsFwOwn = TRUE;
