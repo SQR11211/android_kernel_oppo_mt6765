@@ -1202,12 +1202,12 @@ static int crypt_dev_id(const char *path)
 {
 	int type = -1;
 
-	if (strstr(path, "bootdevice")) {
+	if (strstr(path, "bootdevice") || strstr(path, "mmcblk0p")) {
 
 		/* example: /dev/block/platform/bootdevice/by-name/userdata */
 		type = 0;
 
-	} else if (strstr(path, "externdevice") || strstr(path, "vold")) {
+	} else if (strstr(path, "externdevice") || strstr(path, "vold") || strstr(path, "mmcblk1")) {
 
 		/* example: /dev/block/vold/private:179,2 */
 		type = 1;
